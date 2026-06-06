@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autooly — Claude-Powered AI Services</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --surface:   #161616;
+      --border:    #2a2a2a;
+      --accent:    #cc785c;
+      --accent-lt: #e09070;
+      --text:      #f0ece4;
+      --muted:     #8a8a8a;
+      --tag-bg:    #1e1e1e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1.5rem, 5vw, 5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: var(--bg) !important;
+      padding: 0.45rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s !important;
+    }
+
+    .nav-cta:hover { background: var(--accent-lt) !important; color: var(--bg) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: clamp(5rem, 12vw, 9rem) clamp(1.5rem, 5vw, 5rem) clamp(4rem, 8vw, 7rem);
+      max-width: 860px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 0.75rem 1.6rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--accent-lt); transform: translateY(-1px); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1.6rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    /* ── SECTION WRAPPER ── */
+    .section {
+      padding: clamp(3.5rem, 8vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 3rem;
+      font-size: 1rem;
+    }
+
+    /* ── SERVICES GRID ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .service-card {
+      background: var(--surface);
+      padding: 2rem;
+      transition: background 0.2s;
+    }
+
+    .service-card:hover { background: #1d1d1d; }
+
+    .service-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .service-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    /* ── QUALIFY SECTION ── */
+    .qualify-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+
+    @media (max-width: 700px) {
+      .qualify-grid { grid-template-columns: 1fr; }
+    }
+
+    .qualify-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .qualify-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .check {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(204, 120, 92, 0.15);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-size: 0.65rem;
+      color: var(--accent);
+    }
+
+    .qualify-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .qualify-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .qualify-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── STACK SECTION ── */
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .stack-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stack-pill .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 5vw, 5rem);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 640px;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      color: var(--muted);
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem clamp(1.5rem, 5vw, 5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer p {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: color 0.2s;
+    }
+
+    footer a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE NAV ── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#"><span>●</span> Autooly</a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#qualify">Partner Criteria</a></li>
+      <li><a href="#stack">Stack</a></li>
+      <li><a href="#contact" class="nav-cta">Work With Us</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Claude Partner Candidate · AI Automation
+      </div>
+      <h1>We build autonomous AI systems powered by Claude</h1>
+      <p class="hero-sub">
+        Autooly delivers consulting, implementation, and managed AI services for marketing agencies — built on the Claude API and integrated into the tools your clients already use.
+      </p>
+      <div class="hero-actions">
+        <a href="#services" class="btn-primary">See Our Services</a>
+        <a href="#qualify" class="btn-secondary">Partner Criteria →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SERVICES -->
+  <section class="section" id="services">
+    <p class="section-label">What We Build</p>
+    <h2 class="section-title">Claude-Powered Services</h2>
+    <p class="section-intro">Every engagement is designed, built, and maintained by Autooly — not handed off to generic tools.</p>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🤖</div>
+        <div class="service-title">Autonomous Sales Agents</div>
+        <p class="service-desc">AI agents that qualify leads, follow up across channels, and book appointments — running 24/7 inside your client's CRM without human intervention.</p>
+        <div class="service-tags">
+          <span class="tag">Claude API</span>
+          <span class="tag">GoHighLevel</span>
+          <span class="tag">Make.com</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">✍️</div>
+        <div class="service-title">AI Content Engine</div>
+        <p class="service-desc">Automated pipelines that draft, repurpose, and schedule branded content at scale — pulling from client briefs and publishing across all channels.</p>
+        <div class="service-tags">
+          <span class="tag">Claude API</span>
+          <span class="tag">n8n</span>
+          <span class="tag">Make.com</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🔗</div>
+        <div class="service-title">CRM AI Integration</div>
+        <p class="service-desc">Claude embedded directly into GoHighLevel workflows — intelligent tagging, conversation summaries, sentiment detection, and smart reply drafts.</p>
+        <div class="service-tags">
+          <span class="tag">Claude API</span>
+          <span class="tag">GoHighLevel</span>
+          <span class="tag">Webhooks</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">⚙️</div>
+        <div class="service-title">Custom Workflow Automation</div>
+        <p class="service-desc">Bespoke AI automations connecting your client's entire tool stack — from intake forms to reporting dashboards — with Claude reasoning at the core.</p>
+        <div class="service-tags">
+          <span class="tag">Claude API</span>
+          <span class="tag">n8n</span>
+          <span class="tag">Make.com</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <div class="service-title">Managed AI Operations</div>
+        <p class="service-desc">Ongoing management of your AI systems — monitoring, prompt tuning, performance reviews, and upgrades as Claude models evolve.</p>
+        <div class="service-tags">
+          <span class="tag">Managed Service</span>
+          <span class="tag">Claude API</span>
+          <span class="tag">Analytics</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🎓</div>
+        <div class="service-title">AI Adoption Consulting</div>
+        <p class="service-desc">Strategy sessions and implementation roadmaps that help marketing agencies understand where AI automation delivers the highest ROI fastest.</p>
+        <div class="service-tags">
+          <span class="tag">Consulting</span>
+          <span class="tag">Strategy</span>
+          <span class="tag">Training</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNER CRITERIA -->
+  <section class="section" id="qualify">
+    <p class="section-label">Claude Partner Network</p>
+    <h2 class="section-title">Why Autooly qualifies</h2>
+    <p class="section-intro">Autooly is actively pursuing membership in the Claude Partner Network to better serve our clients with deeper API access and co-development opportunities.</p>
+
+    <div class="qualify-grid">
+      <div>
+        <ul class="qualify-list">
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Registered business</strong> — Autooly operates as a formal business entity providing B2B AI automation services.</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Supported region</strong> — Operating in a Claude-supported region with full API access.</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Consulting, implementation & managed services</strong> — Our entire service model is built around implementing and managing Claude-powered systems for clients.</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Active Claude API usage</strong> — Claude is the AI backbone of every client engagement we deliver.</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Dedicated to AI automation</strong> — This is our core business, not a side offering.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="qualify-card">
+        <h3>Interested in partnering?</h3>
+        <p>We're actively building Claude-powered systems for marketing agencies. If you're an agency looking to embed AI into your operations, let's talk.</p>
+        <a href="mailto:kulthum@bwksystems.co" class="btn-primary">Get in Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="section" id="stack">
+    <p class="section-label">Tech Stack</p>
+    <h2 class="section-title">Built with the best tools</h2>
+    <p class="section-intro">Every system Autooly delivers is assembled from production-grade, battle-tested platforms.</p>
+
+    <div class="stack-row">
+      <div class="stack-pill"><span class="pill-dot"></span>Claude API</div>
+      <div class="stack-pill"><span class="pill-dot"></span>Make.com</div>
+      <div class="stack-pill"><span class="pill-dot"></span>GoHighLevel (GHL)</div>
+      <div class="stack-pill"><span class="pill-dot"></span>n8n</div>
+      <div class="stack-pill"><span class="pill-dot"></span>Webhooks & REST APIs</div>
+      <div class="stack-pill"><span class="pill-dot"></span>Airtable</div>
+      <div class="stack-pill"><span class="pill-dot"></span>Slack</div>
+      <div class="stack-pill"><span class="pill-dot"></span>Google Workspace</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <h2>Ready to automate your agency with Claude?</h2>
+    <p>Autooly builds, deploys, and manages AI automation systems so your team can focus on what matters.</p>
+    <div class="cta-actions">
+      <a href="mailto:kulthum@bwksystems.co" class="btn-primary">Start a Conversation</a>
+      <a href="https://github.com/qruthmm" class="btn-secondary" target="_blank" rel="noopener">GitHub →</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Autooly · AI Automation for Marketing Agencies</p>
+    <div style="display:flex;gap:1.5rem;">
+      <a href="mailto:kulthum@bwksystems.co">Contact</a>
+      <a href="https://github.com/qruthmm" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+</body>
+</html>
